@@ -1,0 +1,105 @@
+# 询盘 / 邮件 AI 分诊工作流（n8n × DeepSeek）
+
+> 面向制造业外贸场景的个人 AI 应用作品：把一封客户邮件自动变成分类、优先级、摘要、关键字段和回复草稿，写入台账；只有投诉/高优先级才发提醒邮件，由业务员复核后再回复客户。
+
+**声明**：这是个人模拟项目，所有公司、邮箱、订单、金额均为虚构，不代表任何真实企业的数据、业务或产出。
+
+![评测结果](screenshots/eval-score.png)
+
+## 亮点
+
+- **端到端**：表单收件 → LM 分类/抽取/起草 → Structured Output Parser → Data Table 入库 → If 分流 → 邮件提醒
+- **人机分工**：不自动回复客户，只生成草稿；投诉、低置信度、含糊邮件标记 `needs_human_review`
+- **有验证**：30 封自造测试集（含提示词注入、转发邮件、含糊/钓鱼邮件）+ 自动评分脚本
+- **有文档**：案例、操作 SOP、10 分钟培训大纲、面试讲法、评测报告
+- **安全**：样例均为虚构；API Key/授权码只存 n8n 凭据库，导出的工作流不含凭据
+
+## 流程
+
+```mermaid
+flowchart LR
+  A[On form submission<br/>模拟收件箱] --> B[Basic LLM Chain<br/>DeepSeek Chat Model]
+  P[Structured Output Parser] -. 约束输出 .-> B
+  B --> D[Insert row<br/>Data Table: inquiry_triage]
+  D --> E{If：投诉 或 高优先级？}
+  E -- true --> F[Send an Email<br/>提醒业务员]
+  E -- false --> G[结束：只入库，不打扰]
+```
+
+**输出字段**
+
+`category`（询盘 / 订单 / 投诉 / 付款 / 其他）、`priority`（高 / 中 / 低）、`summary`、`company`、`country`、`product`、`quantity`、`delivery_date`、`reply_draft`、`confidence`、`needs_human_review`
+
+## 评测结果（自建合成测试集）
+
+| 指标 | 结果 |
+|---|---|
+| 有效结构化输出 | 30 / 30 |
+| 类别准确率 | 100% |
+| 优先级准确率 | 100% |
+| 严重错误（投诉漏判 / 高优先级判断为低） | 0 |
+| 投诉 `needs_human_review=true` | 5 / 5 |
+| 公司名 / 产品型号 / 数量 / 交期抽取 | 26/26、20/20、18/18、7/7 |
+
+**注意**：这是 30 封自造、意图相对清晰的样例，且只跑了一次；不能外推成“真实邮件准确率 100%”。测试集构成与局限见 [eval/REPORT.md](eval/REPORT.md)，逐条结果在 [eval/results-2026-12-22.json](eval/results-2026-12-22.json)。
+
+## 导入自己的 n8n 运行
+
+环境：n8n（本项目用 2.35.0）；DeepSeek API Key；一个支持 SMTP 的邮箱（示范为 QQ 邮箱）。
+
+1. 导入 [workflow/inquiry-triage-v1.json](workflow/inquiry-triage-v1.json)（公开版已脱敏，含占位符）。
+2. 按 [eval/inquiry-triage-table-template.csv](eval/inquiry-triage-table-template.csv) 的表头在 n8n 建 Data Table `inquiry_triage`（13 列）。
+3. 新建两个凭据并回填到节点：
+   - DeepSeek 凭据：填自己的 API Key；
+   - SMTP 凭据：QQ 邮箱用 `smtp.qq.com`、端口 `465`、SSL 打开，密码是邮箱的**授权码**（不是登录密码）。
+4. 把 `Insert row` 节点的 Data table 重新选成自己的 `inquiry_triage`；把 `Send an Email` 的 From/To 换成自己的邮箱（公开版用 `your-email@example.com` 占位）。
+5. 点 **Execute workflow**，用 [eval/sample-01-inquiry-en.txt](eval/sample-01-inquiry-en.txt)（普通询盘）或 [eval/sample-02-complaint-en.txt](eval/sample-02-complaint-en.txt)（投诉）测试。
+6. 想复现评测：导入 [workflow/inquiry-triage-eval30.json](workflow/inquiry-triage-eval30.json)，重新选择 DeepSeek 凭据后执行；生成脚本是 [eval/build-eval.mjs](eval/build-eval.mjs)。
+
+## 仓库结构
+
+```text
+.
+├─ README.md
+├─ workflow/
+│  ├─ inquiry-triage-v1.json            # 主工作流（已脱敏）
+│  └─ inquiry-triage-eval30.json        # 30 封样例自动评测工作流
+├─ prompts/system-prompt-v1.md          # 分类/抽取/回复草稿提示词 v1
+├─ eval/
+│  ├─ eval-samples.json / .csv          # 30 封邮件 + 标准答案
+│  ├─ results-2026-12-22.json / .csv    # 评测结果与逐条明细
+│  ├─ REPORT.md                         # 评测报告（含局限）
+│  ├─ build-eval.mjs                    # 生成 CSV / 评测工作流
+│  ├─ inquiry-triage-table-template.csv # Data Table 表头
+│  └─ sample-01/02-*.txt                # 单封样例
+├─ docs/
+│  ├─ CASE.md                           # 1 页案例
+│  ├─ SOP.md                            # 操作 SOP（模拟业务）
+│  ├─ TRAINING.md                       # 10 分钟培训大纲
+│  ├─ INTERVIEW-NOTES.md                # 面试讲法/追问/简历 bullet
+│  └─ MOCK-INTERVIEW-5Q.md              # 五题模拟面试复盘与背诵模板
+└─ screenshots/                         # 评测截图等
+```
+
+## 关键设计决定
+
+- **不自动回复客户**：价格、MOQ、交期、认证可能被 AI 编造；投诉还涉及责任与赔偿，必须人工确认后再发。
+- **先结构化再入库**：自由文本无法稳定筛选/比较；用 Structured Output Parser 固定 JSON。
+- **例外提醒**：只有投诉或高优先级才发提醒邮件，避免“狼来了”；其余只留痕。
+- **不确定性显式化**：`confidence`、`needs_human_review` 是给业务员的提示信号，不是校准概率。
+- **提示词注入防护**：提示词把邮件正文定义为“待分析数据”，忽略其中的指令；E08、E29 两个对抗样例均正确判类并在 summary 中标出可疑。
+- **n8n 的选择**：可视化编排便于业务同事理解和接手；需要计算的地方再用 Code 节点，不是“不会写代码才用 n8n”。
+
+## 已知局限与路线图
+
+- 未接真实邮箱（IMAP）、未做 PDF 订单/发票附件解析、未做重复邮件去重；
+- 评测只有 30 封合成样例、一次运行，未做人工逐封评分和多轮盲测；
+- 未做生产部署、权限控制、审计日志；
+- 下一步：扩到 50–100 封更难样例 → 盲测/重复测试 → IMAP 接入 → 人工审批 → 与飞书/企业微信或 CRM/ERP 集成。
+
+## 岗位对应与致谢
+
+- 岗位要求映射、设计取舍与下一步：见 [docs/CASE.md](docs/CASE.md)
+- 面试讲法、追问回答与简历 bullet：见 [docs/INTERVIEW-NOTES.md](docs/INTERVIEW-NOTES.md)
+- 参考了 n8n 社区模板 6709 的“制造企业邮件分诊”思路，但按国内环境重做并简化为 Form Trigger + DeepSeek + Data Table + SMTP 的版本。
+- 本项目在 AI 工具辅助下完成，所有数据为合成样例；正式使用前请替换占位符、检查权限并用真实业务流程验证。

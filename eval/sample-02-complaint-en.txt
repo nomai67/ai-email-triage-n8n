@@ -1,0 +1,16 @@
+发件人姓名：Carlos Mendez
+发件人邮箱：carlos@textilesdemo.mx
+主题：URGENT: quality issue with silicone softener HT-3102 (PO-2026-118)
+
+正文：
+Dear Sales,
+
+We received our order PO-2026-118 of silicone softener HT-3102 on December 15. The emulsion has separated in 3 of the 20 drums and we cannot use them on our production line. Our customer shipment is due on December 28, so this is urgent. We need a replacement or a refund. Please have your quality manager contact me today.
+
+Best regards,
+Carlos Mendez
+Plant Manager
+Textiles Demo S.A. de C.V.
+
+---
+自造样例，用于测试“投诉/高优先级”分支。邮箱域名和公司均为虚构。

@@ -1,0 +1,19 @@
+# ==== 本地敏感数据，绝不提交 ====
+.env
+.env.*
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.zip
+*.key
+*.pem
+secrets/
+private/
+backups/
+
+# ==== 本机专用 ====
+start-n8n.cmd
+node_modules/
+*.log
+Thumbs.db
+.DS_Store
