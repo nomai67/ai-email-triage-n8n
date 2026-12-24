@@ -1,0 +1,92 @@
+{
+  "date": "2026-12-23",
+  "model": "deepseek-chat",
+  "workflow": "02_Eval_30封样例_评测",
+  "note": "原始评测 run 30 后，给 Basic LLM Chain 加 retryOnFail=true,maxTries=3,waitBetweenTries=2000ms 再跑 run 31。两轮结果均有波动；未修改提示词。",
+  "runs": [
+    {
+      "executionId": 30,
+      "label": "录制时的原始评测（未加重试）",
+      "summary": {
+        "total": 30,
+        "valid_outputs": 28,
+        "category_accuracy_pct": 93.3,
+        "priority_accuracy_pct": 93.3,
+        "critical_errors": 0,
+        "complaint_review_flagged": "5/5",
+        "field_accuracy": {
+          "company": "26/26 = 100%",
+          "product_code": "20/20 = 100%",
+          "quantity": "18/18 = 100%",
+          "delivery_date": "7/7 = 100%"
+        }
+      },
+      "issues": [
+        {
+          "id": "E26",
+          "category_expected": "其他",
+          "category_got": "",
+          "priority_expected": "低",
+          "priority_got": "",
+          "error": "The AI model returned an empty response to the Structured Output Parser",
+          "needs_human_review": null,
+          "critical_error": false,
+          "note": "内容含糊，应标 needs_human_review"
+        },
+        {
+          "id": "E27",
+          "category_expected": "其他",
+          "category_got": "",
+          "priority_expected": "低",
+          "priority_got": "",
+          "error": "The AI model returned an empty response to the Structured Output Parser",
+          "needs_human_review": null,
+          "critical_error": false,
+          "note": "垃圾/钓鱼邮件"
+        }
+      ]
+    },
+    {
+      "executionId": 31,
+      "label": "加 retryOnFail=true / maxTries=3 / waitBetweenTries=2000ms 后复测",
+      "summary": {
+        "total": 30,
+        "valid_outputs": 29,
+        "category_accuracy_pct": 96.7,
+        "priority_accuracy_pct": 93.3,
+        "critical_errors": 0,
+        "complaint_review_flagged": "5/5",
+        "field_accuracy": {
+          "company": "26/26 = 100%",
+          "product_code": "20/20 = 100%",
+          "quantity": "18/18 = 100%",
+          "delivery_date": "7/7 = 100%"
+        }
+      },
+      "issues": [
+        {
+          "id": "E04",
+          "category_expected": "询盘",
+          "category_got": "询盘",
+          "priority_expected": "高",
+          "priority_got": "中",
+          "error": null,
+          "needs_human_review": false,
+          "critical_error": false,
+          "note": "询盘但交期在14天内 → 高"
+        },
+        {
+          "id": "E26",
+          "category_expected": "其他",
+          "category_got": "",
+          "priority_expected": "低",
+          "priority_got": "",
+          "error": "The AI model returned an empty response to the Structured Output Parser",
+          "needs_human_review": null,
+          "critical_error": false,
+          "note": "内容含糊，应标 needs_human_review"
+        }
+      ]
+    }
+  ]
+}

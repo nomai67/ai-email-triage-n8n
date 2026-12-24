@@ -136,6 +136,9 @@ const chainEval = {
   position: [-260, 0],
   parameters: { ...chain.parameters, batching: { batchSize: 2, delayBetweenBatches: 1500 } },
   onError: 'continueRegularOutput',
+  retryOnFail: true,
+  maxTries: 3,
+  waitBetweenTries: 2000,
 };
 const modelEval = { ...model, id: randomUUID(), position: [-260, 220] };
 const parserEval = { ...parser, id: randomUUID(), position: [-80, 220] };

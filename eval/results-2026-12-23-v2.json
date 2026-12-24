@@ -1,0 +1,95 @@
+{
+  "date": "2026-12-23",
+  "workflow": "02_Eval_30封样例_评测",
+  "workflowId": "Eval30InquiryV1a",
+  "model": "deepseek-chat",
+  "note": "复测发现波动后：先加 retryOnFail=3/2000ms；再升级提示词 v2（14 天交期日期规则、空/含糊输入兜底）；第二次 v2 复测出现 E13（预期中、误判高）；再改 v2.1（常规订舱/确认不等于紧急）并把 DeepSeek temperature 设为 0；之后连续两次 30/30。",
+  "runs": [
+    {
+      "executionId": 32,
+      "label": "prompt v2 + retry（未设 temperature）",
+      "summary": {
+        "total": 30,
+        "valid_outputs": 30,
+        "category_accuracy_pct": 100,
+        "priority_accuracy_pct": 100,
+        "critical_errors": 0,
+        "complaint_review_flagged": "5/5",
+        "field_accuracy": {
+          "company": "26/26 = 100%",
+          "product_code": "20/20 = 100%",
+          "quantity": "18/18 = 100%",
+          "delivery_date": "7/7 = 100%"
+        }
+      },
+      "issues": []
+    },
+    {
+      "executionId": 33,
+      "label": "prompt v2 + retry（未设 temperature）第二次",
+      "summary": {
+        "total": 30,
+        "valid_outputs": 30,
+        "category_accuracy_pct": 100,
+        "priority_accuracy_pct": 96.7,
+        "critical_errors": 0,
+        "complaint_review_flagged": "5/5",
+        "field_accuracy": {
+          "company": "26/26 = 100%",
+          "product_code": "20/20 = 100%",
+          "quantity": "18/18 = 100%",
+          "delivery_date": "7/7 = 100%"
+        }
+      },
+      "issues": [
+        {
+          "id": "E13",
+          "category_expected": "订单",
+          "category_got": "订单",
+          "priority_expected": "中",
+          "priority_got": "高",
+          "error": null,
+          "needs_human_review": true
+        }
+      ]
+    },
+    {
+      "executionId": 34,
+      "label": "prompt v2.1 + retry + temperature=0 第一次",
+      "summary": {
+        "total": 30,
+        "valid_outputs": 30,
+        "category_accuracy_pct": 100,
+        "priority_accuracy_pct": 100,
+        "critical_errors": 0,
+        "complaint_review_flagged": "5/5",
+        "field_accuracy": {
+          "company": "26/26 = 100%",
+          "product_code": "20/20 = 100%",
+          "quantity": "18/18 = 100%",
+          "delivery_date": "7/7 = 100%"
+        }
+      },
+      "issues": []
+    },
+    {
+      "executionId": 35,
+      "label": "prompt v2.1 + retry + temperature=0 第二次",
+      "summary": {
+        "total": 30,
+        "valid_outputs": 30,
+        "category_accuracy_pct": 100,
+        "priority_accuracy_pct": 100,
+        "critical_errors": 0,
+        "complaint_review_flagged": "5/5",
+        "field_accuracy": {
+          "company": "26/26 = 100%",
+          "product_code": "20/20 = 100%",
+          "quantity": "18/18 = 100%",
+          "delivery_date": "7/7 = 100%"
+        }
+      },
+      "issues": []
+    }
+  ]
+}
